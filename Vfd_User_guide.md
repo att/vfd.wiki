@@ -21,9 +21,9 @@ to be controlled:
  
 * VLAN and MAC filtering (inbound) 
   
-* Stripping of VLAN ID (single) from inbound traffic 
+* Stripping of VLAN ID from inbound traffic 
   
-* Addition of VLAN ID (single) to outbound traffic 
+* Addition of VLAN ID to outbound traffic 
   
 * Enabling/disabling broadcast, multicast, unicast 
  
