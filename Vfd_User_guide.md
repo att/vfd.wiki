@@ -613,12 +613,18 @@ VLAN tag as each packet is transmitted.  Both  functions  are
 set  with  the  same  <code> strip_stag </code> field; as the 
 strip and insert operations are related, they are both either 
 enabled  or  disabled  and  thus only one field is necessary. 
-When this field is set to <code> true, </code> the  array  of 
-VLAN  IDs  must  contain only a single ID as it is impossible 
-for the NIC to know which VLAN ID to insert if  multiple  IDs 
-are  defined  in  the  array.  Thus,  VFd  will  reject  the  
-configuration if the strip stag field is set to <code>  true, 
-</code> and the VLAN array has more than one element. 
+When this field is set to <code> true, </code> and  array  of 
+VLAN  IDs  contains single ID, VLAN tag  will be stripped  on
+inbound and VLAN ID value will be placed into RX descriptor. On 
+transmission the same value will be inserted. If array of VLAN
+IDs contains more than one ID, VLAN tags will be stripped and 
+values will be placed into RX descriptor. During transmission 
+NIC will insert VLAN tag values from packet's TX descriptor, 
+thus application requires to place proper value into TX 
+descriptor and set appropriate flags. If VLAN ID in the TX 
+descriptor doesn't match those configured in the VLAN array, 
+packet with wrong VLAN ID will be dropped and <code> spoofed 
+</code> counter will be incremented.
  
  
 ### VF Quality of service configuration 
