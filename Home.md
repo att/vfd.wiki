@@ -7,8 +7,8 @@
 VFd (SR-IOV Virtual Function driver) is a lightweight SRIOV "hypervisor"; a daemon that manages the configuration and resources of virtual and physical functions (VFs and PFs) which are exposed by an SR-IOV capable network interface card (NIC) using the DPDK PMD interface. Configuration and management is accomplished via DPDK and allows a very lightweight and simple overlay to be constructed for cloud environments. Currently, the following attributes can be controlled:
 
 * VLAN and MAC filtering (inbound)
-* Stripping of VLAN ID (single) from inbound traffic
-* Addition of VLAN ID (single) to outbound traffic
+* Stripping of VLAN ID from inbound traffic
+* Addition of VLAN ID to outbound traffic
 * Enabling/disabling broadcast, multicast, unicast
 * Network QoS: bandwidth allocation, prioritization, and rate limiting
 * Analytics interface to report packet level statistics on PF and VFs
