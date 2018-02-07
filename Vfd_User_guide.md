@@ -1,23 +1,25 @@
+     
  
-__________________________________________________________________
+_____________________________________________________________
 CAUTION: 
 This document is generated output from {X}fm source. Any 
 modifications made to this file will certainly be overlaid by 
-subsequent revisions. The proper way of maintaining the document 
-is to modify the source file(s) in the repo, and generating the 
-desired .pdf or .md versions of the document using {X}fm. 
-__________________________________________________________________
+subsequent revisions. The proper way of maintaining the 
+document is to modify the source file(s) in the repo, and 
+generating the desired .pdf or .md versions of the document 
+using {X}fm. 
+_____________________________________________________________
 **Virtual Function Daemon -- VFd** 
  
 **User's Guide** 
  
  
 # Overview 
-VFd is a daemon which manages the configuration of virtual and 
-physical functions (VFs and PFs) which are exposed by an SR-IOV[1] 
-capable network interface card (NIC). Configuration and management 
-is accomplished via DPDK and allows for the following attributes 
-to be controlled: 
+VFd is a daemon which manages the configuration of virtual 
+and physical functions (VFs and PFs) which are exposed by an 
+SR-IOV[1] capable network interface card (NIC). Configuration 
+and management is accomplished via DPDK and allows for the 
+following attributes to be controlled: 
  
 * VLAN and MAC filtering (inbound) 
   
@@ -29,31 +31,34 @@ to be controlled:
  
  
  
-The configuration information for each VF under the control of VFd 
-is supplied via a set of JSON encoded parameters, one parameter 
-set per file, located in the <code>/var/lib/vfd</code> directory. 
-An overall configuration file for the daemon, also a set of JSON 
-encoded parameters, is managed in the <code>/etc/vfd</code> 
-directory. The command line tool <code>iplex</code> is used to 
-communicate with VFd and provides the mechanism to add or remove 
-VF configurations. 
+The configuration information for each VF under the control 
+of VFd is supplied via a set of JSON encoded parameters, one 
+parameter set per file, located in the 
+<code>/var/lib/vfd</code> directory. An overall configuration 
+file for the daemon, also a set of JSON encoded parameters, 
+is managed in the <code>/etc/vfd</code> directory. The 
+command line tool <code>iplex</code> is used to communicate 
+with VFd and provides the mechanism to add or remove VF 
+configurations. 
  
-Under normal circumstances VFd, and any related software tools, 
-are installed on the system via some distribution mechanism (chef, 
-puppet, or the like), which is also responsible for the creation 
-of the configuration file in <code>/etc</code> and ensures that 
-the VFs have been created. <code>Nova,</code> or some similar VM 
-management environment is generally responsible for creating the 
-individual VF configurations, placing them into the 
-<code>/var</code> directory, and using <code>iplex</code> to add 
-the configuration information as a VM is created. 
+Under normal circumstances VFd, and any related software 
+tools, are installed on the system via some distribution 
+mechanism (chef, puppet, or the like), which is also 
+responsible for the creation of the configuration file in 
+<code>/etc</code> and ensures that the VFs have been created. 
+<code>Nova,</code> or some similar VM management environment 
+is generally responsible for creating the individual VF 
+configurations, placing them into the <code>/var</code> 
+directory, and using <code>iplex</code> to add the 
+configuration information as a VM is created. 
  
 At times it may be necessary to install and make use of VFd 
-without the usual distribution and virtual environment management 
-components. This guide provides a way to hack[2] together such a 
-system and describes what is required to 
+without the usual distribution and virtual environment 
+management components. This guide provides a way to hack[2] 
+together such a system and describes what is required to 
  
-* Create the Virtual Functions associated with a Physical Function 
+* Create the Virtual Functions associated with a Physical 
+ Function 
   
 * Bind and unbind a VF or PF to/from a driver 
   
@@ -71,45 +76,46 @@ system and describes what is required to
  
  
 # Physical and Virtual Functions 
-Before VFd can be started, the PF which will provide VFs must be 
-identified and the VFs must be created. The <code> lspci </code> 
-command, generally using <code> grep </code> to limit the output 
-to ethernet devices, can be used to identify the NICs on the 
-system, and from that list the PFs which need to be set up with 
-VFs can be determined and the VFs added (see the _Limitations and 
-Requirements_ section later in this document for information 
-regarding the number of VFs which must be created for each PF). 
+Before VFd can be started, the PF which will provide VFs must 
+be identified and the VFs must be created. The <code> lspci 
+</code> command, generally using <code> grep </code> to limit 
+the output to ethernet devices, can be used to identify the 
+NICs on the system, and from that list the PFs which need to 
+be set up with VFs can be determined and the VFs added (see 
+the _Limitations and Requirements_ section later in this 
+document for information regarding the number of VFs which 
+must be created for each PF). 
  
  
 ## Adding VFs to a PF 
-Assuming the PF is <code> 0000</code> the following can be used to 
-add VFs under it. 
+Assuming the PF is <code> 0000</code> the following can be 
+used to add VFs under it. 
  
-1 Cd to the device directory. (e.g. <code> 
+1) Cd to the device directory. (e.g. <code> 
  /sys/devices/pci0000</code>). 
   
-2 Bind the PF to the <code>igb_uio</code> driver (if not already 
- bound) 
+2) Bind the PF to the <code>igb_uio</code> driver (if not 
+ already bound) 
   
-3 Disable all current VFs (<code> echo 0 >max_vfs </code>) 
+3) Disable all current VFs (<code> echo 0 >max_vfs </code>) 
   
-4 Enable the number of VFs desired (<code> echo 32 >max_vfs 
+4) Enable the number of VFs desired (<code> echo 32 >max_vfs 
  </code>) 
   
-5 Verify that the VFs were added (ls -al in the directory and 
+5) Verify that the VFs were added (ls -al in the directory and 
  expect to find symbolic links like <code> 
  virtfn3->../0000</code>) 
  
  
  
  
-The  above  example shows the creation of 32 VFs; up to 32 VFs may 
-be added to a single PF. As a final step, the VFs should be  bound 
-to   the   <code>  vfio-pci  </code>  driver  if  they  were  not  
-automatically   bound   when   created   (in  our  lab  they  are  
-automatically  bound,  so this step may not be needed). The <code> 
-dpdk_nic_bind </code> utility (installed with VFd) can be used  to 
-do this as illustrated in figure 1. 
+The  above example shows the creation of 32 VFs; up to 32 VFs 
+may be added to a single PF. As a final step, the VFs  should 
+be  bound  to the <code> vfio-pci </code> driver if they were 
+not automatically bound when created (in  our  lab  they  are 
+automatically  bound,  so  this  step may not be needed). The 
+<code> dpdk_nic_bind </code> utility (installed with VFd) can 
+be used to do this as illustrated in figure 1. 
  
      
      
@@ -120,32 +126,32 @@ do this as illustrated in figure 1.
  
 Figure 1: Command used to bind the vfio-pci driver to a VF. 
  
-Note  that  only the PCI address is needed for these commands, and 
-if another driver is bound to the  VF  it  will  automatically  be 
-unbound first. 
+Note  that only the PCI address is needed for these commands, 
+and   if   another  driver  is  bound  to  the  VF  it  will  
+automatically be unbound first. 
  
  
 ### Number of VFs to create 
-A  logical  question at this point would be _how many VFs should I 
-create?_ The answer depends on whether or not VFd will be  running 
-with  quality  of service (QoS) enabled. When running in QoS mode, 
-it is a requirement that 31 VFs  be  created  for  each  PF.  When 
-running  in  _version  1  mode_  (QoS disabled), it is possible to 
-allocate less than 32 VFs for a  PF,  but  it  is  recommended  to 
-allocate 32. 
+A  logical  question  at  this  point  would be _how many VFs 
+should I create?_ The answer depends on whether  or  not  VFd 
+will  be  running with quality of service (QoS) enabled. When 
+running in QoS mode, it is  a  requirement  that  31  VFs  be 
+created  for  each  PF. When running in _version 1 mode_ (QoS 
+disabled), it is possible to allocate less than 32 VFs for  a 
+PF, but it is recommended to allocate 32. 
  
  
 ## PF/VF Verification 
-The  <code>  dpdk_nic_bind  </code>  utility,  <code> dpdk-devbind 
-</code> in releases after 16.11, can also be used  to  verify  the 
-state  of  the various network interfaces on the system. Executing 
-with the <code> --status </code> option will cause it to list  all 
-network  interfaces.  If  the  VFs  were  added,  and bound to the 
-correct driver, the output from the command should list  them  all 
-under  a  heading  which  indicates  that they are bound to a DPDK 
-capable driver. Figure 2 illustrates  the  expected  output  which 
-lists  the  PFs  bound  to the uio driver and the VFs bound to the 
-vfio-pci driver. 
+The <code> dpdk_nic_bind </code> utility, <code> dpdk-devbind 
+</code> in releases after 16.11, can also be used  to  verify 
+the  state  of  the various network interfaces on the system. 
+Executing with the <code> --status </code> option will  cause 
+it to list all network interfaces. If the VFs were added, and 
+bound to the correct driver,  the  output  from  the  command 
+should  list  them  all  under a heading which indicates that 
+they are bound to a DPDK capable driver. Figure 2 illustrates 
+the  expected  output  which  lists  the PFs bound to the uio 
+driver and the VFs bound to the vfio-pci driver. 
      
      
      
@@ -176,26 +182,28 @@ vfio-pci driver.
  
  
  
-Figure 2: Partial output generated by  the  dpdk_nic_bind  utility 
-with the --status option. 
+Figure 2:  Partial  output  generated  by  the  dpdk_nic_bind 
+utility with the --status option. 
  
  
  
 ## IOMMU Groups 
-If  a  NIC  has  two  physical  interfaces,  these will be grouped 
-together from an IOMMU perspective, and in order for VFd  to  have 
-access to the NICs, all of the devices in a group must be bound to 
-a DPDK capable driver. If all devices belonging to a group are not 
-bound  to  the  DPDK capable driver, an error will be generated as 
-VFd attempts to initialise, and the DPDK library will abort. 
+If  a  NIC has two physical interfaces, these will be grouped 
+together from an IOMMU perspective, and in order for  VFd  to 
+have  access  to the NICs, all of the devices in a group must 
+be bound to a DPDK capable driver. If all  devices  belonging 
+to a group are not bound to the DPDK capable driver, an error 
+will be generated as VFd attempts to initialise, and the DPDK 
+library will abort. 
  
-Given a known PF, it is simple to determine  which  other  devices 
-also  belong  to  the  same  group. Figure 3 shows a simple set of 
-commands[3] which can be used to find the location of a known  PCI 
-device  and  then  all other devices in the same group. The output 
-from the command shows the group number as the last  directory  in 
-the  path which is the group number. A subsequent list command can 
-then be used to list all devices in that group. 
+Given  a  known  PF,  it  is  simple to determine which other 
+devices also belong to the  same  group.  Figure  3  shows  a 
+simple  set  of  commands[3]  which  can  be used to find the 
+location of a known PCI device and then all other devices  in 
+the  same  group. The output from the command shows the group 
+number as the last directory in the path which is  the  group 
+number.  A  subsequent  list command can then be used to list 
+all devices in that group. 
  
      
      
@@ -210,40 +218,45 @@ Figure 3: Finding iommu group members.
  
  
 # Installation And Configuration 
-VFd is distributed in a <code> .deb </code>  package  and  can  be 
-installed   with  a  simple  <code>  dpkg  </code>  command.  The  
-installation  process  creates  the  configuration  directory  in  
-<code>/etc</code>  (adding  a  sample configuration file), creates 
-the   necessary  directories  in  the  <code>/var/lib</code>  and  
-<code>/var/log</code>   directories,  and  places  the  following  
-programmes into <code>/usr/bin</code> 
+VFd is distributed in a <code> .deb </code> package  and  can 
+be  installed  with a simple <code> dpkg </code> command. The 
+installation process creates the configuration  directory  in 
+<code>/etc</code>  (adding  a  sample  configuration  file),  
+creates the necessary directories in the
+<code>/var/lib</code> and <code>/var/log</code>  directories, 
+and places the following programmes into
+<code>/usr/bin</code> 
+ 
  
  
 **vfd:** The daemon itself (64 bit Linux binary) 
  
-**iplex:** The command line tool  used  to  communicate  with  VFd 
+ 
+**iplex:** The command line tool used to communicate with VFd 
 (python 2.x) 
  
-**vfd_pre_start:**  The  script  which manages the startup process 
-(python) 
  
-**dpdk_nic_bind:** An opensource programme which  facilitates  the 
-binding  and  unbinding  of  drivers  to/from virtual and physical 
-functions (python) 
+**vfd_pre_start:**  The  script  which  manages  the  startup 
+process (python) 
  
  
+**dpdk_nic_bind:**  An opensource programme which facilitates 
+the binding and unbinding  of  drivers  to/from  virtual  and 
+physical functions (python) 
  
  
-The installation process also  installs  the  necessary  _upstart_ 
-mechanism  allowing  the  familiar _service_ command to be used to 
-start and stop VFd. 
+ 
+ 
+The installation process also installs the necessary _upstart 
+_ mechanism allowing the familiar  _service_  command  to  be 
+used to start and stop VFd. 
  
  
 ## Configuration 
-The configuration file, <code>vfd.conf,</code> must be created  in 
-<code>/etc/vfd</code> before VFd can be started. The file contains 
-a set of JSON encoded variables which are illustrated in figure 4. 
-     
+The   configuration  file,  <code>vfd.conf,</code>  must  be  
+created in <code>/etc/vfd</code> before VFd can  be  started. 
+The  file  contains a set of JSON encoded variables which are 
+illustrated in figure 4. 
      
      
      
@@ -254,16 +267,17 @@ a set of JSON encoded variables which are illustrated in figure 4.
               " revised for agave207 2016/04/06"
             ],
          
-            "fifo": "/var/lib/vfd/request",
-            "log_dir": "/var/log/vfd",
-            "log_keep": 60,
+            "fifo":           "/var/lib/vfd/request",
+            "log_dir":        "/var/log/vfd",
+            "log_keep":       60,
             "init_log_level": 2,
-            "log_level": 2,
-            "config_dir": "/var/lib/vfd/config",
-            "cpu_mask": "0x04",
+            "log_level":      2,
+            "config_dir":     "/var/lib/vfd/config",
+            "cpu_mask":       "0x04",
+            "numa_mem":       "64,64",
             "dpdk_log_level": 2,
             "dpdk_init_log_level": 8,
-            "default_mtu": 1500,
+            "default_mtu":    1500,
          
             "pciids": [ 
                { "id": "0000:01:00.0", "mtu": 9000, "enable_loopback": false }, 
@@ -279,8 +293,10 @@ Figure 4: A sample vfd.cfg configuration file.
 Items worth noting in the config file are: 
  
  
+ 
 **fifo:**   This  is  a  named  pipe  which  iplex  uses  to  
 communicate requests to VFd 
+ 
  
 **log  levels:**  The verbosity of running chatter emitted by 
 VFd can be controlled by these  settings.  Four  options  are 
@@ -290,14 +306,26 @@ affects  the  drivel  after  initialisation  is complete. Log
 levels are supplied for both VFd  proper  and  for  the  DPDK 
 library functions as it is useful to control them separately. 
  
+ 
 **config_dir:** This is the directory where the individual VF 
 configuration files are expected to be placed. The default is 
 shown in the example. 
+ 
  
 **cpu_mask:**  This is a single bit which indicates which CPU 
 the DPDK library will associate with. VFd limits  this  value 
 to  a  single  bit,  and odd results may occur if a multi-bit 
 integer is given. 
+ 
+ 
+**numa_mem:**  This  is  a  string  which  supplies  a  comma 
+separated  set  of  values  (e.g.  64,64).  Each value is the 
+amount of memory  that  the  DPDK  library  will  attempt  to 
+allocate  on  each respective NUMA socket 0 throgh n. If this 
+parameter is not given, "64,64" is assumed. For single socket 
+machines,  a  single  value must be given or the DPDK library 
+will fail during allocation and abort the process. 
+ 
  
 **pciids:** Explained in the following section 
  
@@ -312,8 +340,10 @@ defines the PFs which VFd will attempt to manage. In addition
 to the PCI address, the following value should be supplied: 
  
  
+ 
 **mtu:** The mtu value for  the  device.  If  omitted  the  _ 
 default_mtu_ value described earlier is used. 
+ 
  
 **enable_loopback:**  When  set to true allows the NIC to act 
 as a bridge and permits traffic from one  guest  to  another, 
@@ -348,7 +378,7 @@ traffic classes, it is possible to group two or more  of  the
 classes  into  what are known as bandwidth groups. The set of 
 parameters for QoS can be quite lengthy, and thus a  complete 
 example  is  presented  as  an appendix to this document as a 
-part   of  an  overall  VFd  configuration  file.  Figure 5
+part   of  an  overall  VFd  configuration  file.  Figure  5  
 illustrates how each traffic class may be defined to VFd. 
  
      
@@ -373,19 +403,25 @@ The  traffic  class  definition object contains the following
 fields: 
  
  
+ 
 **name:** The traffic class name  (future  and/or  diagnostic 
 output). 
+ 
  
 **pri:**  The priority of the traffic class (0 - 3 where 0 is 
 the lowest). 
  
+ 
 **lsp:** When true, sets link strict priority on the class. 
+ 
  
 **bst:** When true, sets bandwidth group strict  priority  on 
 the class. 
  
+ 
 **max_bw:**  Maximum  amount  of  bandwidth  as  a percentage 
 (future). 
+ 
  
 **min_bw:** Minimum  amount  of  bandwidth  as  a  percentage 
 (future). 
@@ -472,14 +508,18 @@ diverse testing environment. The VFd command line syntax is:
 Where: 
  
  
+ 
 **-f:** Causes VFd to run without detaching from the tty 
 (foreground) 
+ 
  
 **-n:** Enables _no-execution_ mode which prevents VFd from 
 actually doing anything through DPDK 
  
+ 
 **-p:** Provides the filename of the configuration file 
 (default is <code>/etc/vfd/vfd.cfg</code>) 
+ 
  
 **-q:** Enable QoS. 
  
@@ -489,7 +529,6 @@ actually doing anything through DPDK
  
  
 [ IMAGE ] 
-
 Figure 6: VFd process overview 
  
  
@@ -544,11 +583,11 @@ file.
            "strip_stag":       false,
            "allow_bcast":      true,
            "allow_mcast":      true,
-           "allow_un_ucast":   true,
+           "allow_un_ucast":   false,
            "start_cb":         "/var/lib/vmman/hot_plug daniels-1",
            "stop_cb":          "/var/lib/vmman/unplug daniels-1",
            "vlans":            [ 10, 11, 12, 33 ],
-           "macs":             [ "aa:bb:cc:dd:ee:f0", 
+           "macs":             [ "86:04:30:18:11:04", 
                                  "11:22:33:44:55:66", 
                                  "ff:ff:ff:ff:ff:ff" ]
          }
@@ -562,40 +601,40 @@ Figure  7  provides a sample configuration which contains the
 following information: 
  
  
+ 
 **name:**   Is   any   string   provided  by  the  user  for  
 identification of the configuration file. 
  
+ 
 **pciid:**  is  the ID of the **PF** that the VF is allocated 
 from. 
+ 
  
 **vfid:** Is the ID  number  (0-31)  of  the  VF  on  the  PF 
 supplied by the pciid. 
  
  
-**vlans:** Is an array of one or more VLAN IDs which VFd will
-configure on the VF. VLAN IDs  are  used  to  direct  inbound
-traffic  to  the  VF.  The IDs may be removed (stripped) from
-packets on ingress, and inserted into packets on egress based
-on  a combination of the contensts of this array based on the
-<code> strip_stag </code> field. The VLAN  Stripping  section
-later  in this document contains more details about how these
-two fields work together.
-
-**macs:** Is an array of one or more MAC addresses which  VFd
-will  configure  on  the VF. The list acts as a whitelist for
-outbound  (Tx)  packets;  packets  with  a  MAC  address  not
-appearing  in the list will be marked as spoofed and dropped.
-The first address in the array is made the  default  address,
-and  will be visible to the guest when it queries the device.
-If an empty list is provided, the address assigned by the  PF
-driver will be used as the default. Application attached to VF
-can change default MAC address as well as add additional MAC 
-addresses using appropriate Linux commands or DPDK APIs. Total 
-number of MACs should not exceed maximum allowed.
+**vlans:** Is an array of one or more VLAN IDs which VFd will 
+configure on the VF. When more than one VLAN ID is  supplied, 
+the  <code>  strip_stag  </code> field ** must ** be set to _ 
+false_  as  when  there  are  multiple  IDs  supplied  it  is 
+impossible for the NIC to know which ID to insert on outbound 
+traffic. 
+ 
+ 
+**macs:** Is an array of one or more MAC addresses which  VFd 
+will  configure  on the VF. Any MAC addresses placed into the 
+array act as a whitelist and outbound (Tx) packets  from  the 
+guest  with  any listed MAC address as the source will not be 
+blocked. The MAC address assigned to the VF is  automatically 
+included  in the list by VFd, and thus does ** not ** need to 
+be supplied, therefore it is valid to have an empty MAC list. 
+ 
  
 **start_cb:** Is a command (script) which VFd will execute as 
 the  last  step  in the VFd start up process. (See section on 
 callback command hooks below.) 
+ 
  
 **stop_cb:** Is a command (script) which VFd will execute  as 
 the first step in the VFd shutdown process. 
@@ -616,18 +655,12 @@ VLAN tag as each packet is transmitted.  Both  functions  are
 set  with  the  same  <code> strip_stag </code> field; as the 
 strip and insert operations are related, they are both either 
 enabled  or  disabled  and  thus only one field is necessary. 
-When this field is set to <code> true, </code> and  array  of 
-VLAN  IDs  contains single ID, VLAN tag  will be stripped  on
-inbound and VLAN ID value will be placed into RX descriptor. On 
-transmission the same value will be inserted. If array of VLAN
-IDs contains more than one ID, VLAN tags will be stripped and 
-values will be placed into RX descriptor. During transmission 
-NIC will insert VLAN tag values from packet's TX descriptor, 
-thus application requires to place proper value into TX 
-descriptor and set appropriate flags. If VLAN ID in the TX 
-descriptor doesn't match those configured in the VLAN array, 
-packet with wrong VLAN ID will be dropped and <code> spoofed 
-</code> counter will be incremented.
+When this field is set to <code> true, </code> the  array  of 
+VLAN  IDs  must  contain only a single ID as it is impossible 
+for the NIC to know which VLAN ID to insert if  multiple  IDs 
+are  defined  in  the  array.  Thus,  VFd  will  reject  the  
+configuration if the strip stag field is set to <code>  true, 
+</code> and the VLAN array has more than one element. 
  
  
 ### VF Quality of service configuration 
@@ -661,6 +694,36 @@ supported. Traffic classes are numbered from 0 (low priority)
 to  3  (highest  priority). In the illustration, the VF being 
 configured would be allocated 20% of the priority  2  traffic 
 class. 
+ 
+ 
+### Mirroring Traffic 
+Traffic into a VF, out from a VF, or both, can be mirrored to 
+another   VF  on  the  same  PF.  Configuring  this  can  be  
+accomplished  by  setting  a  mirror  definition  in the VF's 
+config file before it is added, or by using  the  <code>iplex 
+mirror</code>  command.  The latter is preferred as it allows 
+dynamic changes without affecting the current flow of traffic 
+to/from the VF, and as such the configuration file support is 
+not discussed here. (Refer to the debugging wiki page in  the 
+repo for a more detailed coverage on mirroring.) 
+ 
+To  alter  the  mirroring for a PF/VF pair the general syntax 
+is: 
+     
+     
+     
+           sudo iplex mirror <pf> <vf> <direction> <target>
+ 
+ 
+ 
+Where _pf_ and _vf_ define the VF  whose  traffic  is  to  be 
+mirrored  and  _target_  defines the VF (on the same PF) that 
+will receive the mirrored traffic. The _direction_  indicates 
+which  traffic  is  to be mirrored, and is specified from the 
+perspective of the VF, and _NOT_ from the perspective of  the 
+NIC.  Valid values are _in_ to mirror Rx traffic (inbound), _ 
+out_ to mirror Tx traffic (outbound),  _all_  to  mirror  all 
+traffic, and _off_ to disable mirroring. 
  
  
 ### Adding a configuration 
@@ -807,14 +870,14 @@ When running with QoS disabled,  it  should  be  possible  to
 configure any number of VFs from 1 through 32. 
  
  
-## MAC Limits
-The number of MAC addresses which may be defined  across  all
-VFs  for  a PF is limited by hardware to 128. When this limit
-is reached VFd will refuse to allow a VF configuration to  be
-added  (the  result  of  the <code> iplex add </code> command
-will be an error). Hardware also limits  the  number  of  MAC
-addresses which may be supplied for a single VF to 63.
-
+## MAC Limits 
+The  number  of MAC addresses which may be defined across all 
+VFs for a PF is limited by hardware to 128. When  this  limit 
+is  reached VFd will refuse to allow a VF configuration to be 
+added (the result of the <code>  iplex  add  </code>  command 
+will  be  an  error).  Hardware also limits the number of MAC 
+addresses which may be supplied for a single VF to 64. 
+ 
  
 ## VLAN ID Limits 
 In a similar fashion to the MAC limits, the  hardware  limits 
@@ -873,25 +936,26 @@ Kshell; your mileage may vary with bash or other shells.
      
          
          {   
-             "comment":      "config for agave207",
-             "log_dir":      "/var/log/vfd",
-             "log_keep":     9,
-             "log_level":    3,
+             "comment":        "config for agave207",
+             "log_dir":        "/var/log/vfd",
+             "log_keep":       9,
+             "log_level":      3,
              "init_log_level": 2,
-             "config_dir":   "/var/lib/vfd/config",
-             "fifo":   "/var/lib/vfd/request",
-             "cpu_mask":   "0x01",
+             "config_dir":     "/var/lib/vfd/config",
+             "fifo":           "/var/lib/vfd/request",
+             "cpu_mask":       "0x01",
+             "numa_mem":       "64,64",
              "dpdk_log_level": 2,
              "dpdk_init_log_level": 8,
-             "default_mtu": 9000,
-             "enable_qos": true,
+             "default_mtu":    9000,
+             "enable_qos":    true,
          
              "pciids": [ 
-              {       "id": "0000:08:00.0",
-               "mtu": 9000,
+              { "id":             "0000:08:00.0",
+               "mtu":             9000,
                "enable_loopback": false,
-               "pf_driver": "igb-uio",
-               "vf_driver": "vfio-pci",
+               "pf_driver":       "igb-uio",
+               "vf_driver":       "vfio-pci",
                "vf_oversubscription": true,
          
                "tc_comment": "traffic classes define human readable name, tc number (priority) and other parms",
@@ -942,11 +1006,11 @@ Kshell; your mileage may vary with bash or other shells.
                }
              },
          
-             {       "id": "0000:08:00.1",
-               "mtu": 9000,
+             { "id":              "0000:08:00.1",
+               "mtu":              9000,
                "enable_loopback": false,
-               "pf_driver": "igb-uio",
-               "vf_driver": "vfio-pci",
+               "pf_driver":       "igb-uio",
+               "vf_driver":       "vfio-pci",
                "vf_oversubscription": false,
                "tclasses": [
                  {
@@ -993,7 +1057,7 @@ Kshell; your mileage may vary with bash or other shells.
                  "bwg2": [3]
                }
              }
-             ]
+            ]
          }
  
  
@@ -1007,23 +1071,23 @@ Kshell; your mileage may vary with bash or other shells.
           {
              "comments":      "",
          
-             "name":       "daniels_0_1",
-             "pciid":      "0000:08:00.0",
-             "vfid":       2,
+             "name":             "daniels_0_1",
+             "pciid":            "0000:08:00.0",
+             "vfid":             2,
              "strip_stag":       true,
              "allow_bcast":      true,
              "allow_mcast":      true,
-             "allow_un_ucast":   true,
+             "allow_un_ucast":   false,
              "vlan_anti_spoof":  true,
              "mac_anti_spoof":   true,
-             "vlans":      [ 10 ],
-             "macs":       [ ],
+             "vlans":            [ 10 ],
+             "macs":             [ "04:30:86:11:04:17" ],
          
              "queues": [
-           { "priority": 0, "share": "10%" },
-           { "priority": 1, "share": "10%" },
-           { "priority": 2, "share": "10%" },
-           { "priority": 3, "share": "10%" },
+                 { "priority": 0, "share": "10%" },
+                 { "priority": 1, "share": "10%" },
+                 { "priority": 2, "share": "10%" },
+                 { "priority": 3, "share": "10%" },
              ]
           }
  
@@ -1046,13 +1110,15 @@ generating the desired .pdf or .md versions of  the  document
 using {X}fm. 
 _____________________________________________________________
  
-**Source:** vfd_hackers.xfm
-
-**Original:** 12 April 2016
-
-**Revised:** 31 May 2017
-
-**Formatter:** tfm V2.2/0a266
-
-
+ 
+**Source:** vfd_hackers.xfm 
+ 
+ 
+**Original:** 12 April 2016 
+ 
+ 
+**Revised:** 7 February 2018 
+ 
+ 
+**Formatter:** tfm V2.2/0a266 
  
