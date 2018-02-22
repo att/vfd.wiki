@@ -17,7 +17,7 @@ Recently completed enhancements:
 
 * Packet mirroring from one VF to another to support debugging (e.g., using tcpdump) and monitoring
 
-Currently, VFd only works with Intel 82599 10GbE NICs (Niantic) with experimental support for 25GbE Intel Fortville and Broadcom NetXtreme NICs. The software is intended to be NIC agnostic, with support for additional NICs coming in the future. 
+Currently, VFd works with Intel 82599 10GbE NICs (Niantic) 25GbE Intel Fortville, Mellanox and Broadcom NetXtreme NICs. The software is intended to be NIC agnostic, with support for additional NICs coming in the future. 
 
 # Contacts
 
