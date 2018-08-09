@@ -2,8 +2,8 @@
  
 _____________________________________________________________
 CAUTION: 
-This document is generated from {X}fm source and should **not 
-** be hand edited. Any modifications made to this file will 
+This document is generated from {X}fm source and should **not** 
+be hand edited. Any modifications made to this file will 
 certainly be overlaid by subsequent revisions. The proper way 
 of maintaining the document is to modify the source file(s) 
 in the repo, and generating the desired .pdf or .md versions 
@@ -33,8 +33,8 @@ Figure 1: Relationship of guests, PFs, VFs, and VFd.
  
  
   
-**Application:** The application which runs inside of a _ 
-guest_ and uses one or more of the guest's SR-IOV ports to 
+**Application:** The application which runs inside of a 
+_guest_ and uses one or more of the guest's SR-IOV ports to 
 send and/or receive network traffic. 
  
   
@@ -584,8 +584,8 @@ is added for a VF.
  
 The normal sequence of events initiated from the guest is to 
 cause the list to be cleared, followed by the request to add 
-one or more MAC addresses to the white list. The indication _ 
-responding proceed_ in each of the final three messages 
+one or more MAC addresses to the white list. The indication 
+_responding proceed_ in each of the final three messages 
 indicate that VFd accepted the address and added it (the 
 address was not duplicated). 
    
