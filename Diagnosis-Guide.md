@@ -901,7 +901,7 @@ are added.
  
  
  
-# Appendix A -- Dianosis Flow Charts 
+# Appendix A -- Diagnosis Flow Charts 
 The  following  flow  chart  is intended to provide a logical 
 sequence of steps while attempting to  diagnose  the  problem 
 where  a  guest  application is unable to send and/or receive 
