@@ -3,6 +3,7 @@
 * [VFd Overview (main readme)](https://github.com/att/vfd/wiki/vfd_overview)
 * [VFd User's Guide](https://github.com/att/vfd/wiki/Vfd_User_guide)
 * [VFd Debugging Tricks](https://github.com/att/vfd/wiki/Debugging-Tricks)
+* [VFd Diagnosis Guide](https://github.com/att/vfd/wiki/Diagnosis-Guide)
 
 More documentation listed under the _pages_ pulldown menu on the right.
 
