@@ -4,7 +4,7 @@
 # Kernel driver SR-IOV supervisor specification 
  
  
-Currently  many VNFs are ?migrated? from purposely built HW 
+Currently  many VNFs are "migrated" from purposely built HW 
 solutions into virtualized environments  and  often  expect 
 network  interfaces  (vNICs attached to SR-IOV VFs) to have 
 properties  like  802.1Q  VLAN  trunking,  VLAN  push/pop,  
@@ -16,10 +16,10 @@ where security and network integrity cannot be compromised.
 Much in the way that a guest operating  system  requires  a 
 hypervisor  to provide accessibility to the underlying real 
 operating  system  and  hardware,  as  well  as  to  ensure 
-policies  are  enforced,  there is a similar need for a?NIC 
+policies  are  enforced,  there is a similar need for a"NIC 
 hypervisor  when  virtual  functions  (VFs)  are  directly  
 available  through  SR-IOV.  This  effort  is an attempt to 
-?fill the gap? by adding necessary functionality into  NICs 
+"fill the gap" by adding necessary functionality into  NICs 
 Linux kernel driver. 
  
 To  support  SR-IOV  hypervisor  management  interface, the 
@@ -55,7 +55,7 @@ hypervisor management interface.
      | +-- strip_stag                # strip outer tag (s-tag)
      | +-- enable                    # enable/disable VF
      | +-- link_state                # up/down
-     | +-- queue_type                # type of queues 0 ? RSS, 1 ? QoS
+     | +-- queue_type                # type of queues 0 " RSS, 1 " QoS
      | +-- num_queues                # num of RSS queues allocated to this VF, if queue_type QoS same as number TCs set in PF
      | +-- max_tx_rate               # ignore if TC in use
      | +-- min_tx_rate               # ignore if TC in use
@@ -74,15 +74,15 @@ hypervisor management interface.
             
  
  
-[1]  kobject  started  from  ?sriov?  is not available from 
+[1]  kobject  started  from  "sriov"  is not available from 
 existing kernel sysfs, and it  requires  device  driver  to 
 implement this interface. 
  
 [2]  assume  maximum  #  of VF supported by a PF is 128. To 
 support  a  device  that  supports  more  than  128  SR-IOV 
-instances,  a ?vfx? is added to 0..127. With ?vfx? kobject, 
+instances,  a "vfx" is added to 0..127. With "vfx" kobject, 
 users need to add vf  index  as  the  first  parameter  and 
-followed by ?:?. 
+followed by ":". 
  
 # SR-IOV Hypervisor Functions 
 Below are definitions of SR-IOV hypervisor functions: 
@@ -140,7 +140,7 @@ list, the VLAN id will be ignored.
 The trunk sysfs kobject used to specify TPID ot  the  outer 
 VLAN  tag (s-tag). Default value should be 0x8100. Could be 
 set to 0x88A8 or  0x8100  or  decimal  equivalent  33024  | 
-34984? 
+34984" 
  
 Example of how a user set TPID to 88a8: 
   
@@ -218,8 +218,8 @@ p2p1 VF 1
 The vlan_anti_spoof sysfs kobject  supports  Enable/Disable 
 VLAN  anti-spoof.  Currently  ip  link  controls  VLAN/MAC  
 anti-spoofing together. This  feature  will  allow  VFs  to 
-transmit  packets  only  with VLAN tag specified in ?trunk? 
-settings,  also  will  not  allow  to  transmit  ?untagged? 
+transmit  packets  only  with VLAN tag specified in "trunk" 
+settings,  also  will  not  allow  to  transmit  "untagged" 
 packets  if set to ON. Violation have to increment tx_spoof 
 stats counter. 
  
@@ -271,7 +271,7 @@ Example of how to show loopback configuration.
  
 ## default_mac 
 The mac sysfs kobject supports setting default MAC address, 
-If MAC address is set by this command, PF won?t allow VF to 
+If MAC address is set by this command, PF won't allow VF to 
 change it using MBOX request Example of setting default MAC 
 address to VF 1 
   
@@ -292,7 +292,7 @@ to the VF. Default MAC is taken from "ip link set p1p2 vf 1
 mac 00:11:22:33:44:55" if configured.  If  not  configures, 
 random  address is assigned to VF by NIC. If mac configured 
 using IP LINK command, it doesn't allow VF to change it via 
-MBOX/AdminQ requests ? 
+MBOX/AdminQ requests " 
  
 Example   of   how   to   add  mac  00:11:22:33:44:55  and  
 00:66:55:44:33:22   to   PF   p1p2   VF   1   #echo   add   
@@ -325,7 +325,7 @@ Example of how to set unicast promiscuous on PF p1p2 VF 1
  
 Example of how to unset unicast promiscuous on PF p1p2 VF 1 
   
-     #echo 0 > ?/sys/class/net/p1p2/device/sriov/1/ucast_promisc
+     #echo 0 > "/sys/class/net/p1p2/device/sriov/1/ucast_promisc
  
  
  
@@ -348,7 +348,7 @@ Example of how to set unicast promiscuous on PF p1p2 VF 1
  
 Example of how to unset unicast promiscuous on PF p1p2 VF 1 
   
-     #echo 0 > ?/sys/class/net/p1p2/device/sriov/1/mcast_promisc
+     #echo 0 > "/sys/class/net/p1p2/device/sriov/1/mcast_promisc
  
  
  
@@ -372,7 +372,7 @@ Example of how to allow broadcast on PF p1p2 VF 1
  
 Example of how to disable bcast on PF p1p2 VF 1 
   
-     #echo 0 > ?/sys/class/net/p1p2/device/sriov/1/allow_bcast
+     #echo 0 > "/sys/class/net/p1p2/device/sriov/1/allow_bcast
  
  
  
@@ -472,7 +472,7 @@ Example of how to reset stats for VF 1
  
 ## queue_type 
 The queue_type sysfs kobject is used to set type of  queues 
-0- RSS, 1 ? QoS, default RSS 
+0- RSS, 1 - QoS, default RSS 
  
 Example of how to set queue type RSS for VF 3 
   
